@@ -1,0 +1,243 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+/* The whole app is a fixed, non-scrolling, gesture-free surface so that
+   multitouch never triggers browser zoom / pull-to-refresh / text selection. */
+html,
+body,
+#root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+  overscroll-behavior: none;
+}
+
+body {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: 'Teko', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  color: #fff;
+}
+
+/* The letterboxed game stage. Its font-size is set from JS to stageHeight / 27,
+   so 1em == 40 virtual units on the 1080-unit tall virtual screen. */
+.stage {
+  position: absolute;
+  overflow: hidden;
+  background: #000;
+  contain: strict;
+  touch-action: none;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.font-ui {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.menu-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  height: 2.3em;
+  padding: 0 1.3em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+  border: 0.07em solid rgba(255, 255, 255, 0.38);
+  border-radius: 0.28em;
+  transform: skewX(-10deg);
+  transition: transform 0.08s ease, filter 0.08s ease;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.menu-btn:active {
+  transform: skewX(-10deg) scale(0.94);
+  filter: brightness(1.45);
+}
+
+.menu-btn.primary {
+  color: #2a0a00;
+  background: linear-gradient(180deg, #ffd27a, #f97316 55%, #c2410c);
+  border-color: #ffe7b8;
+  box-shadow: 0 0.12em 0.7em rgba(249, 115, 22, 0.55);
+}
+
+.menu-btn.small {
+  height: 2em;
+  padding: 0 0.9em;
+}
+
+.menu-btn.danger {
+  border-color: rgba(255, 120, 120, 0.6);
+  color: #ffd0d0;
+}
+
+.panel {
+  background: rgba(18, 8, 36, 0.9);
+  border: 0.07em solid rgba(255, 180, 90, 0.4);
+  border-radius: 0.5em;
+  box-shadow: 0 0.4em 2em rgba(0, 0, 0, 0.6);
+}
+
+/* Touch control buttons */
+.tc {
+  position: absolute;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  pointer-events: none;
+  will-change: transform, filter;
+  transition: transform 0.045s linear;
+}
+
+.tc-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.22), rgba(10, 6, 24, 0.62) 70%);
+  border: 0.06em solid var(--tc-color, #fff);
+  box-shadow: inset 0 0 0.5em rgba(0, 0, 0, 0.5), 0 0 0.25em rgba(0, 0, 0, 0.5);
+  color: var(--tc-color, #fff);
+  text-shadow: 0 0.05em 0.15em rgba(0, 0, 0, 0.9);
+}
+
+.tc.pressed .tc-inner {
+  background: radial-gradient(circle at 50% 50%, var(--tc-color, #fff), rgba(10, 6, 24, 0.35) 85%);
+  box-shadow: 0 0 0.9em var(--tc-color, #fff), inset 0 0 0.3em rgba(255, 255, 255, 0.8);
+  color: #fff;
+}
+
+.tc.pressed {
+  transform: scale(0.92);
+}
+
+.tc svg {
+  width: 0.5em;
+  height: 0.5em;
+  fill: currentColor;
+  filter: drop-shadow(0 0.03em 0.05em rgba(0, 0, 0, 0.8));
+}
+
+.tc-label {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  font-size: 0.2em;
+  margin-top: 0.04em;
+}
+
+/* Range sliders in the editor / settings */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 0.5em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  outline: none;
+  touch-action: pan-x;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  background: #ffb347;
+  border: 0.1em solid #fff;
+  box-shadow: 0 0.05em 0.3em rgba(0, 0, 0, 0.6);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  background: #ffb347;
+  border: 0.1em solid #fff;
+}
+
+/* Bigger slider thumbs inside the control editor (easy to grab with a thumb). */
+.editor-panel input[type='range'] {
+  height: 0.6em;
+}
+
+.editor-panel input[type='range']::-webkit-slider-thumb {
+  width: 1.7em;
+  height: 1.7em;
+}
+
+.editor-panel input[type='range']::-moz-range-thumb {
+  width: 1.7em;
+  height: 1.7em;
+}
+
+@keyframes saanjh-rotate {
+  0%,
+  20% {
+    transform: rotate(0deg);
+  }
+  60%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+
+/* Editor grid */
+.editor-grid {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 2.5em 2.5em;
+}
+
+.source-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: pan-x pan-y;
+}
+
+.scrollable {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+}
+
+.scrollable::-webkit-scrollbar {
+  width: 0.5em;
+  height: 0.5em;
+}
+
+.scrollable::-webkit-scrollbar-thumb {
+  background: rgba(255, 180, 90, 0.5);
+  border-radius: 999px;
+}
